@@ -1,0 +1,183 @@
+% Compile this file twice with pdfLaTeX. No external figures or bibliography.
+\documentclass[12pt,a4paper]{article}
+% Change only these two entries for a byline. Leave them empty for an anonymous copy.
+\newcommand{\AuthorName}{}
+\newcommand{\AuthorAffiliation}{}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[a4paper,left=26mm,right=26mm,top=25mm,bottom=24mm,
+            headheight=25pt,headsep=10pt,footskip=24pt]{geometry}
+\usepackage{xcolor,fancyhdr}
+\definecolor{ink}{HTML}{173B4F}
+\definecolor{teal}{HTML}{00655E}
+\definecolor{pale}{HTML}{EAF4F2}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+  pdfauthor={\AuthorName},pdftitle={Distinct positive powers: a guide to the restored proof},
+  pdfsubject={Unordered sets; exact multiplicity; end behavior}]{hyperref}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}\textsc{Taxicab counts}}
+\fancyhead[R]{\small\color{ink}\textsc{Distinct positive roots}}
+\fancyfoot[C]{\small\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{ink}\leaders\hrule
+  height \headrulewidth\hfill}}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{5pt}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\PD}{\operatorname{PD}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Circ}{\operatorname{Circ}}
+\newcommand{\cat}{\mathbin{\Vert}}
+\newcommand{\hd}[1]{\section{\texorpdfstring{\color{ink}#1}{#1}}}
+\newcommand{\lead}[1]{\par\medskip\noindent\textbf{\color{teal}#1.}\enspace}
+\newcommand{\byline}{%
+  \ifx\AuthorName\empty\else\par\medskip{\large\AuthorName\par}\fi
+  \ifx\AuthorAffiliation\empty\else\par\smallskip{\small\AuthorAffiliation\par}\fi}
+\newcommand{\NT}{\mathbb{N}}
+\newcommand{\gapset}{\mathcal D}
+\newcommand{\At}{\mathcal A}
+\newcommand{\sg}{\varepsilon}
+\newcommand{\cp}[1]{\left(#1\right)}
+\newcommand{\Rset}{\mathcal R}
+\newcommand{\zz}{\mathbf z}
+\newcommand{\pp}[1]{\newpage\hd{#1}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries\color{ink}The least integer represented in exactly\\[4pt]
+$m$ ways by distinct positive powers\par}
+\medskip
+{\large\color{teal}A reader's guide to the restored formal proof}
+\byline
+\end{center}
+
+\noindent This note documents the recovered proof files, not a recovered
+copy of a previous manuscript. It addresses the positive, distinct-root
+Taxicab part of Benfield, Lippard and Roy's Question~8.2 \cite{BLR}.
+It does not impose primality or coprimality, and it does not address
+the signed version of that question.
+
+\hd{Which quantity stabilizes?}
+For $k,j\ge1$ and $n\in\Z$, let
+\[
+ R_{k,j}(n)=\#\left\{A\subset\Z_{>0}: |A|=j,\ 
+                              \sum_{x\in A} x^k=n\right\},
+ \qquad S_{k,j}=\sum_{x=1}^j x^k .
+\]
+Representations are unordered sets. Distinctness concerns the roots
+within a representation, not disjointness between representations.
+The source proves each fiber finite for positive $k$.
+
+\begin{theorem}[Restored endpoint]
+Fix $k\ge2$ and $m\ge1$. There exist integers $v_1,\ldots,v_k$
+and a threshold $J$ such that for every $j\ge J$, the least integer
+$n$ for which $R_{k,j}(n)=m$ exists, is positive, and equals
+\[
+                 S_{k,j}+\sum_{i=1}^{k}\binom{k}{i}v_i\,j^{k-i}.
+\]
+\end{theorem}
+
+The offset polynomial has degree at most $k-1$. The vector and the
+threshold are fixed \emph{before} the row length is chosen. The claim
+is about exact multiplicity and the least target, not the existence
+of a set of $m$ witnesses, and not a common onset for all multiplicities.
+
+\lead{How to check the statement}
+The independent contract in \texttt{PowersAudit.lean.in} expands the
+representation using finite sets of integers and compares the selected
+value with every smaller integer. It is not restricted to a search
+window. The endpoint in \texttt{Universal.lean} additionally supplies
+the lexicographically first certificate described on page~2.
+
+\pp{How the source organizes the proof}
+This is a dependency guide. The full arguments, including the recovery
+of all representatives and the cutoff for competing profiles, are in
+the accompanying 24 Lean modules.
+
+\lead{Neutral diagrams}
+Record a finite set $P$ of positive particles and an equally large
+finite set $H$ of nonpositive holes. Their signed moments are
+\[
+               \mu_i=\sum_{p\in P}p^i-\sum_{h\in H}h^i .
+\]
+Neutrality says $\mu_0=0$. The mass is $\mu_1$ and the degree-$k$
+profile is $(\mu_1,\ldots,\mu_k)$. In \texttt{Maya.lean},
+translation to the row of length $j$ gives a set of positive roots
+when the mass does not exceed $j$. The translated moment identity in
+\texttt{RowWindow.lean} is exactly the binomial offset on page~1.
+The inverse construction assigns a diagram to each positive root set.
+
+\lead{Exact counts rather than lower bounds}
+A separated cell at degree $d$ is a complete fiber for the moments
+through $d$, with its members distinguished by moment $d+1$.
+The reverse inclusion in that definition matters. The degree-two
+base is constructed in \texttt{DirectBase.lean} using the increment
+and transpose operations. The induction in \texttt{AllCells.lean}
+uses conversion to a root cell and the degree lift. The geometric
+classification and the moment recovery in \texttt{RecoverAll.lean}
+are part of the argument excluding extraneous members. The result
+is an intrinsic profile having exactly $m$ representatives.
+
+\lead{Which profile wins?}
+Take the least mass admitting multiplicity $m$, and then the first
+profile of that mass in lexicographic order. The fixed-mass catalogues
+are finite. The window argument bounds competition from larger masses
+by descending to the first mass beyond the window. Only then is eventual
+polynomial order needed on a finite collection. The row comparison in
+\texttt{RowMinimum.lean} transfers exact cardinalities and proves
+minimality; \texttt{Universal.lean} joins this to the existence theorem.
+
+\pp{The linear exception and evidence}
+The assertion for $k\ge2$ does not include $k=1$. The latter has a
+finite decision criterion in \texttt{Linear.lean}. Let $p(t)$ be the
+number of neutral diagrams of mass $t$ (the finite partition catalogue)
+and put
+\[
+                  A_m=\{t:0\le t<2m,\ p(t)=m\}.
+\]
+For $m>0$ and $j\ge\max(2,2m)$ the targets of multiplicity $m$
+are precisely $S_{1,j}+t$ with $t\in A_m$. If this set is empty
+there is no target; otherwise the minimum uses the least such $t$.
+
+\lead{Recorded verification}
+The restored source snapshot has 34 entries: a checksum table and
+33 listed files. There are 24 mathematical modules and a separate
+raw-contract template. The archived run built those modules and the
+contract in an empty working tree, replayed each with the official
+checker, and audited 17 named declarations against the usual three
+standard axioms. There is no analytic hypothesis in the main endpoint.
+
+The historical verifier uses Lean and Mathlib 4.29.0 on x86-64 Linux
+and a pinned 82-entry Nix closure. This assembly verified the source
+hashes, the recorded evidence and the source manifest. It did not
+repeat the old kernel run. The log is a portable copy with private
+machine paths removed. For a new run follow the README inside
+\texttt{Source/verification-direct-powers/}.
+
+\lead{Scope of recovery}
+This guide is an AI-assisted reconstruction of the theorem statement
+and source layout, not a replacement formal proof. Historical sharp
+starts for particular square and cube multiplicities are not part of
+the general theorem verified here. The earlier personalized paper
+archive was not recovered. Before release, a responsible human reader
+should review the mathematics, provenance and attribution.
+
+\begingroup\small
+\begin{thebibliography}{1}
+\bibitem{BLR} B.~Benfield, O.~Lippard and A.~Roy,
+\emph{End behavior of Ramanujan's Taxicab numbers}, Ramanujan J.
+\textbf{66} (2025), article 17.
+\href{https://doi.org/10.1007/s11139-024-00968-6}{doi:10.1007/s11139-024-00968-6}.
+See \href{https://arxiv.org/pdf/2404.08190\#page=16}{Question 8.2, arXiv:2404.08190, p.~16}.
+\end{thebibliography}
+\endgroup
+\end{document}

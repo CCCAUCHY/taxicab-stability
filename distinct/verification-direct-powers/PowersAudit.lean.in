@@ -1,0 +1,87 @@
+import DistinctPower.Universal
+import Lean.Util.CollectAxioms
+
+/-! Independently written statement-level specification. Neither representation nor
+minimality is defined by the project's own definitions in the theorem type.
+In particular, the offset vector and the threshold both precede the row. -/
+namespace RefereePowers
+
+abbrev rawFiber (k j : ℕ) (n : ℤ) :=
+  {R : Finset ℤ // R.card=j ∧ (∀ x∈R, 0 < x) ∧ (∑ x∈R, x^k)=n}
+
+/-- No infinite-cardinality convention can supply a fake exact multiplicity. -/
+theorem raw_finite (k j : ℕ) (n : ℤ) (hk : 0 < k) : Finite (rawFiber k j n) :=
+  DistinctPower.positiveRootFiber_finite hk n
+
+private theorem to_raw_formula {k j : ℕ} (v : Fin k → ℤ) :
+    DistinctPower.powerMoment (DistinctPower.sea j) k + DistinctPower.profileEnergy v (j:ℤ) =
+      (∑ x ∈ Finset.Icc (1:ℤ) (j:ℤ), x^k) +
+      ∑ i : Fin k, (k.choose (i.val+1):ℤ)*v i*(j:ℤ)^(k-(i.val+1)) := by
+  change _ + (∑ i : Fin k, (k.choose (i.val+1):ℤ)*v i*(j:ℤ)^(k-1-i.val)) = _
+  apply congrArg (fun e : ℤ => (∑ x ∈ Finset.Icc (1:ℤ) (j:ℤ), x^k) + e)
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [show k-1-i.val=k-(i.val+1) by omega]
+
+/-- An independently spelled-out theorem. The smaller comparison target is
+any *integer*, including targets outside any enumerated search box. -/
+theorem exact_positive_distinct_end_behavior :
+    ∀ k : ℕ, 2≤k → ∀ m : ℕ, 0 < m →
+    ∃ (v : Fin k → ℤ) (J : ℕ), ∀ j : ℕ, J≤j → ∃ n : ℤ,
+      0 < n ∧
+      n = (∑ x ∈ Finset.Icc (1:ℤ) (j:ℤ), x^k) +
+        ∑ i : Fin k, (k.choose (i.val+1):ℤ)*v i*(j:ℤ)^(k-(i.val+1)) ∧
+      Nat.card {R : Finset ℤ // R.card=j ∧ (∀ x∈R, 0 < x) ∧ (∑ x∈R, x^k)=n}=m ∧
+      ∀ z : ℤ, z < n →
+        Nat.card {R : Finset ℤ // R.card=j ∧ (∀ x∈R, 0 < x) ∧ (∑ x∈R, x^k)=z}≠m := by
+  intro k hk m hm
+  obtain ⟨_,v,J,_,h⟩ := DistinctPower.distinct_power_taxicab_end_behavior hk hm
+  refine ⟨v,J,?_⟩
+  intro j hj
+  obtain ⟨hn,hcard,hmin⟩ := h j hj
+  exact ⟨_,hn,to_raw_formula v,hcard,hmin⟩
+
+end RefereePowers
+
+#print axioms DistinctPower.seed_head_split
+#print axioms DistinctPower.maya_increment_cell
+#print axioms DistinctPower.mayaTransposeCell
+#print axioms DistinctPower.exists_initial_maya_cell
+#print axioms DistinctPower.cluster_geometry
+#print axioms DistinctPower.liftRootCell
+#print axioms DistinctPower.mayaCell_to_rootCell
+#print axioms DistinctPower.all_separated_cells
+#print axioms DistinctPower.eventual_first_positive_roots_of_attained
+#print axioms DistinctPower.positiveRootFiber_finite
+#print axioms DistinctPower.distinct_power_taxicab_end_behavior
+#print axioms DistinctPower.distinct_power_taxicab_lex_first
+#print axioms DistinctPower.linear_row_exact_iff
+#print axioms DistinctPower.linear_first_of_nonempty
+#print axioms DistinctPower.linear_no_value_of_empty
+#print axioms RefereePowers.raw_finite
+#print axioms RefereePowers.exact_positive_distinct_end_behavior
+run_cmd do
+  let allowed : List Lean.Name := [`propext, `Classical.choice, `Quot.sound]
+  let targets : List Lean.Name := [
+    `DistinctPower.seed_head_split,
+    `DistinctPower.maya_increment_cell,
+    `DistinctPower.mayaTransposeCell,
+    `DistinctPower.exists_initial_maya_cell,
+    `DistinctPower.cluster_geometry,
+    `DistinctPower.liftRootCell,
+    `DistinctPower.mayaCell_to_rootCell,
+    `DistinctPower.all_separated_cells,
+    `DistinctPower.eventual_first_positive_roots_of_attained,
+    `DistinctPower.positiveRootFiber_finite,
+    `DistinctPower.distinct_power_taxicab_end_behavior,
+    `DistinctPower.distinct_power_taxicab_lex_first,
+    `DistinctPower.linear_row_exact_iff,
+    `DistinctPower.linear_first_of_nonempty,
+    `DistinctPower.linear_no_value_of_empty,
+    `RefereePowers.raw_finite,
+    `RefereePowers.exact_positive_distinct_end_behavior]
+  for thm in targets do
+    let env ← Lean.getEnv
+    unless env.contains thm do throwError "missing audit target {thm}"
+    for ax in (← Lean.collectAxioms thm) do
+      unless allowed.contains ax do throwError "unapproved axiom {ax} in {thm}"

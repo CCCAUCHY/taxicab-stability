@@ -1,0 +1,1061 @@
+% !TeX program = pdflatex
+% !TeX encoding = UTF-8
+% Self-contained. Compile twice with pdfLaTeX. No bibliography tool needed.
+\documentclass[11pt,a4paper]{article}
+% ================================================================
+% 作者信息 / AUTHOR INFORMATION
+% 只改以下命令最后一对花括号内的内容。留空时整行隐藏。
+% 英文姓名或拼音、英文单位、邮箱、ORCID、通讯作者（如需另列）。
+\newcommand*{\AuthorNames}{}
+\newcommand*{\AuthorAffiliation}{}
+\newcommand*{\CorrespondingEmail}{}
+\newcommand*{\AuthorORCID}{}
+\newcommand*{\CorrespondingAuthor}{}
+% 除邮箱外，& 写作 \&，下划线写作 \_。无需修改下方内容。
+% ================================================================
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,array}
+\usepackage[left=27mm,right=27mm,top=25mm,bottom=24mm,
+            headheight=16pt,headsep=13pt,footskip=26pt]{geometry}
+\usepackage{xcolor,fancyhdr}
+\definecolor{ink}{HTML}{16384B}
+\definecolor{blue}{HTML}{12596D}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,
+  pdftitle={Sharp stabilization thresholds for generalized taxicab numbers},
+  pdfsubject={Exact multiplicities for sums of positive powers},
+  pdfauthor={\AuthorNames}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}\textsc{Generalized taxicab numbers}}
+\fancyhead[R]{\small\color{ink}\textsc{Exact multiplicities and stabilization}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{1.2em}
+\linespread{1.12}
+\setlength{\parskip}{2.0pt}
+\setlength{\emergencystretch}{1.6em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\heads}[1]{\section{\texorpdfstring{\color{ink}#1}{#1}}}
+\newcommand{\point}[1]{\par\medskip\noindent\textbf{\color{ink}#1.}\enspace}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ppair}[2]{\langle #1,#2\rangle}
+\newcommand{\byline}{%
+\ifx\AuthorNames\empty\else\par\medskip{\large\AuthorNames\par}\fi
+\ifx\AuthorAffiliation\empty\else\par\smallskip{\small\AuthorAffiliation\par}\fi
+\ifx\CorrespondingAuthor\empty\else{\small Correspondence: \CorrespondingAuthor\par}\fi
+\ifx\CorrespondingEmail\empty\else{\small\ttfamily\expandafter\detokenize\expandafter{\CorrespondingEmail}\par}\fi
+\ifx\AuthorORCID\empty\else{\small ORCID: \AuthorORCID\par}\fi}
+\begin{document}
+\setlength{\abovedisplayskip}{9pt}\setlength{\belowdisplayskip}{9pt}
+\setlength{\abovedisplayshortskip}{5pt}\setlength{\belowdisplayshortskip}{7pt}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries\color{ink}Sharp stabilization thresholds for\\[3pt]
+generalized taxicab numbers\par}
+\byline
+\end{center}
+\smallskip
+\begingroup\small
+\noindent\textbf{Abstract.}
+Fix an integer \(k\ge2\). We count unordered representations as a sum of
+exactly \(j\) positive \(k\)th powers, allowing repetitions. For any fixed
+positive multiplicity, the entire set of represented integers with that
+multiplicity is eventually the translate by \(j\) of a computable finite
+set, possibly empty. We compare the first row from which all minima
+through multiplicity \(M\) stabilize with the first row from which the
+counts truncated at \(M+1\) stabilize. For all sufficiently large \(M\),
+both rows equal the last index \(t\) for which the number of partitions
+of \((2^k-1)t\) into parts \(u^k-1\), \(u\ge2\), is at most \(M+1\).
+We determine the leading constant in their common growth of order
+\((\log M)^{k+1}\). The proof uses a bounded-length extension, an
+explicit injection between consecutive partition sets and finite
+exponential sums. For cubes, multiplicities \(90\) and \(94\) disappear
+permanently at rows \(97\) and \(98\), respectively. We give finite
+certificates and Lean formalizations.
+\par\smallskip
+\noindent\textit{Keywords:} generalized taxicab numbers; restricted partitions;
+Waring's problem; sums of cubes.\\
+\textit{Mathematics Subject Classification (2020):} 11P05, 11P82, 11Y50.
+\par\endgroup
+
+\heads{The question and the two thresholds}
+Write \(R_{k,j}(n)\) for the number of multisets of \(j\) positive integers
+whose \(k\)th powers sum to \(n\). Thus \(R_{k,j}(n)=0\) for \(n<j\);
+the empty multiset represents only zero. For \(m\ge1\), the least
+positive \(n\) with \(R_{k,j}(n)=m\), when it exists, is denoted by
+\(T_k(j,m)\). The multiplicity must be exact: a larger count does not qualify.
+
+Benfield, Lippard and Roy~\cite{blr} proved a stabilization result for
+squares. Their Conjecture~1.7 asks whether, for each \(k,m\ge2\), the
+minimum eventually increases by one at each step or is eventually
+absent. Their Conjectures~1.8 and~1.9 concern two exclusions for cubes.
+We prove all three statements. An example shows why one must distinguish
+the least solution from the full set: for \(41\) representations by
+positive cubes the least solution stabilizes at \(64\) summands, but the
+full set stabilizes only at \(78\).
+
+Fix \(k\ge2\) and suppress it where convenient. A \emph{row} is indexed
+by the number \(j\) of summands. Put
+\[
+ \mathcal A_k=\{u^k-1:u=2,3,\ldots\},\qquad a=2^k-1.
+\]
+Let \(q_j(e)\) and \(Q(e)=Q_k(e)\) count partitions of \(e\) into parts
+from \(\mathcal A_k\), with at most \(j\) parts and without a length
+restriction, respectively. Both count the empty partition once.
+Removing all roots equal to one, then replacing each remaining root \(u\)
+by the part \(u^k-1\), has inverse given by padding with ones. Hence
+\begin{equation}\label{eq:shift}
+ R_{k,j}(j+e)=q_j(e)\le q_{j+1}(e)\le Q(e)\qquad(e\ge0).
+\end{equation}
+
+\clearpage
+\point{Definitions}
+Let \(F_m=\{e\ge0:Q(e)=m\}\), and put \(\min\varnothing=+\infty\).
+Define \(J_k(m)\) as the least positive \(I\) such that
+\[
+  \min\{e\ge0:q_j(e)=m\}=\min F_m\qquad(j\ge I).
+\]
+This includes permanent absence. For \(M\ge1\) put
+\(H=H_k(M)=\max_{1\le m\le M}J_k(m)\). Let \(K=K_k(M)\) be the least
+positive \(I\) such that for every \(j\ge I\) and \(e\ge0\),
+\begin{equation}\label{eq:clip}
+ \min(q_j(e),M+1)=\min(Q(e),M+1).
+\end{equation}
+Clipping preserves every count from \(0\) to \(M\), including zero.
+Define a third index using only the unrestricted coefficients:
+\begin{equation}\label{eq:grid}
+ B=B_k(M)=\max\{t\ge0:Q(at)\le M+1\}.
+\end{equation}
+
+\begin{theorem}\label{th:main}
+All three indices are finite. For fixed \(k\), \(H=K=B\) for all
+sufficiently large \(M\). With natural logarithms, set
+\[
+ A_k=\Gamma(1+1/k)\zeta(1+1/k),\qquad
+ C_k=(k+1)(A_k/k)^{k/(k+1)}.
+\]
+Then, as \(M\to\infty\),
+\[
+ H_k(M)\sim K_k(M)\sim B_k(M)\sim
+       \frac{(\log M)^{k+1}}{(2^k-1)C_k^{\,k+1}} .
+\]
+\end{theorem}
+
+In particular, \(J_k(m)\le H_k(m)\) gives an upper bound in
+\cite[Questions 5.3 and 7.1]{blr}. This is an asymptotic for a
+maximum, not a pointwise assertion for every \(m\).
+Sections~\ref{sec:finite}--\ref{sec:tilt} prove the theorem and give
+explicit sufficient bounds. Section~\ref{sec:levels} treats individual
+levels. Sections~\ref{sec:cubes}--\ref{sec:cert} give the cubic results.
+
+\heads{A finite criterion for all exact levels}\label{sec:finite}
+Since \(a\) is the smallest part, we have the two identities
+\begin{equation}\label{eq:first}
+ q_j(e)=Q(e)\quad(e<a(j+1)),\qquad q_j(a(j+1))=Q(a(j+1))-1 .
+\end{equation}
+Indeed, at the first possible failure the only omitted partition
+consists of \(j+1\) copies of \(a\). This single omission explains the
+\(M+1\), rather than \(M\), in~\eqref{eq:grid}.
+
+Set \(b=a^k-1\) and \(c=(a-1)(b-1)\). Both \(a,b\) are allowed parts,
+and \(b\equiv-1\pmod a\). For every \(d\ge c\) there are \(u,v\ge0\)
+with \(d=au+bv\) and \(v<a\): choose \(v\) modulo \(a\), then observe
+that \(d-bv\ge 1-a\) is divisible by \(a\), hence nonnegative.
+Adjoining \(a\) shows that \(Q(at)\) is nondecreasing in \(t\).
+Using \(0,a,2a,\ldots,a\lfloor t/b\rfloor\) copies of \(b\)
+and filling with \(a\)'s gives at least \(\lfloor t/b\rfloor+1\)
+partitions. As \(Q(0)=1\), the maximum exists and
+\[
+ B<b(M+1),\qquad Q(aB)\le M+1<Q(a(B+1)).
+\]
+Also \(B\to\infty\), since each fixed \(t\) is admissible for all
+sufficiently large \(M\).
+
+\clearpage
+Call \(h\) a \emph{covering order} if every nonnegative integer is a sum
+of at most \(h\) positive \(k\)th powers, with the empty sum allowed.
+Such an order exists by Hilbert--Waring~\cite{nathanson};
+Appendix~\ref{app:order} gives the explicit order used in the formal proof.
+For any such \(h\) define
+\begin{equation}\label{eq:uniform}
+ D=h+\floor{\frac{c+h}{a}},\qquad
+ U=B+1+D,\qquad E=a(B+1)+c .
+\end{equation}
+
+\begin{lemma}\label{lem:lift}
+Every \(d\ge c\) has a partition into at most \(D\) allowed parts.
+In particular, if \(e\ge v+c\) and \(j\ge i+D\), then
+\(q_j(e)\ge q_i(v)\).
+\end{lemma}
+\begin{proof}
+Write \(d-c\) as a sum of \(\ell\le h\) positive powers. Subtract one
+from each power and discard zeros. The remaining parts sum to
+\(d-c-\ell\). Use \(a,b\) as above to partition \(c+\ell\), at a cost
+of at most \(\lfloor(c+h)/a\rfloor\) parts. For the second assertion
+adjoin one fixed such partition of \(e-v\) to each partition counted
+by \(q_i(v)\). Multiset cancellation makes this operation injective.
+\end{proof}
+
+\begin{proposition}\label{pr:uniform}
+For every \(M\ge1\),
+\[
+ \max\{H_k(M),B_k(M)\}\le K_k(M)\le U.
+\]
+For all \(1\le m\le M\), \(F_m\subseteq[0,E)\) and, for \(j\ge U\),
+\begin{equation}\label{eq:fiber}
+      \{n\ge0:R_{k,j}(n)=m\}=j+F_m .
+\end{equation}
+\end{proposition}
+\begin{proof}
+Let \(t=B+1\). For \(e<E=at+c\) we have
+\(\lfloor e/a\rfloor\le t+\lfloor c/a\rfloor\le U\), so all partitions
+fit. For \(e\ge E\), Lemma~\ref{lem:lift} gives
+\[
+ q_U(e)\ge q_t(at)=Q(at)>M+1 .
+\]
+Thus~\eqref{eq:clip} holds for row \(U\) and, by~\eqref{eq:shift}, for
+all later rows. It implies~\eqref{eq:fiber} and \(H\le K\).
+For \(B\ge2\), take \(e=aB\). At row \(B-1\) the two counts in
+\eqref{eq:clip} differ by one by~\eqref{eq:first}, since \(Q(aB)\le M+1\).
+For \(B\le1\) the bound \(B\le K\) follows from positivity.
+\end{proof}
+
+\point{The dichotomy}
+With \(M=m\), compute \(Q(e)\) for \(0\le e<E\) and collect the
+positions with value \(m\). If the resulting set is empty, no number has
+exactly \(m\) representations in any row \(j\ge U\). Otherwise
+\(T_k(j,m)=j+\min F_m\) in every such row. This proves \cite[Conjecture 1.7]{blr}
+and extends it to \(m=1\). Conversely, any
+permanent unit increment of the minimum must use this same offset, by
+comparison with rows beyond \(U\). Thus the definition of \(J_k(m)\)
+does give the earliest start of the dichotomy.
+
+The estimate \(K-B\le1+D\) is uniform in \(M\). To replace it by
+eventual equality, it remains to show that the first missing partition
+in~\eqref{eq:first} matters more than every loss farther along the row.
+
+\clearpage
+\heads{An effective gap between consecutive coefficients}\label{sec:gap}
+The difference \(Q(n+1)-Q(n)\) tends to infinity. Qualitatively, this
+also follows from Bateman and Erd\H{o}s~\cite{be}: after two parts are
+removed, the remaining parts still have greatest common divisor one.
+Indeed, for each prime \(p\), infinitely many roots divisible by \(p\)
+give parts congruent to \(-1\) modulo \(p\). Their theorem gives eventual
+positivity of the second difference. We give a direct argument that
+supplies explicit bounds and is used by the formalization.
+
+\point{Four distinguished parts}
+Write \(r=a+1,\ s=r^k-1,\ d=s^k-1\) and \(L=a^{k-1}\).
+The four distinct roots \(2,a,r,s\) have weights \(a,b,s,d\),
+respectively. In particular,
+\[
+ La=b+1,\qquad s^k=d+1,\qquad L\ge3.
+\]
+Record a partition by \((i,g,u,v;Z)\), where the first four entries
+are the multiplicities of these four roots and \(Z\) is the multiset
+of remaining roots. Its weight is
+\(ia+gb+us+vd+\wt(Z)\), with
+\(\wt(Z)=\sum_{y\in Z}(y^k-1)\). We shall encode an input of weight
+\(n\) by an output of weight \(n+1\), leaving room for extra outputs.
+
+\point{Encoding a tag}
+Put \(P(t)=(t+1)ds\). If \(W\ge P(t)\), define
+\begin{equation}\label{eq:tag}
+ p=dt+(Ws^{k-1}\bmod d),\qquad q=(W-ps)/d .
+\end{equation}
+Then \(p,q\) are nonnegative integers, \(ps+qd=W\) and
+\(\lfloor p/d\rfloor=t\). Indeed \(ps\equiv W\pmod d\) and
+\(ps<(t+1)ds\). Denote the pair in~\eqref{eq:tag} by
+\(\mathcal P_t(W)\). For pairs of nonnegative integers use the code
+\[
+ \ppair{x}{y}=\begin{cases}y^2+x&x<y,\\x^2+x+y&x\ge y.\end{cases}
+\]
+This is increasing in either coordinate with the other fixed.
+It is injective: the integer part of the square root is \(\max(x,y)\);
+the remainder after subtracting its square identifies the case and
+the other coordinate.
+
+For use below, define the following integers in order:
+\begin{equation}\label{eq:marker}
+\begin{gathered}
+ T=P(0)+3a,\qquad I=TL,\qquad V=P(\ppair{I}{T})+a,\\
+ F=P\bigl(\ppair{\ppair{I}{T}}{\ppair{V}{1}}\bigr)+2a,
+\end{gathered}
+\end{equation}
+\[
+ N_* = 1+Ia+Ts+Vd+F\sum_{y=2}^{F+1}(y^k-1).
+\]
+
+\begin{lemma}\label{lem:gap}
+For all nonnegative integers \(z,n\) with \(n\ge N_*\) and
+\(n+1\ge P(z)\), one has \(Q(n)+z\le Q(n+1)\).
+\end{lemma}
+
+The size of \(N_*\) is immaterial for the asymptotic result. The
+purpose of the constants is to make every exceptional case of the
+injection reversible, including the case in which none of the four
+distinguished parts occurs often.
+
+\clearpage
+\begin{proof}[Proof of Lemma~\ref{lem:gap}]
+We describe an injection from the disjoint union of the partitions of
+\(n\) and the \(z\) integers \(0,\ldots,z-1\) into the partitions of
+\(n+1\). Denote an output by \((i',g',u',v';Z')\).
+When \(i'<L\) the integer \(\lambda=i'+Lg'\) recovers \(i',g'\)
+as a remainder and quotient.
+
+\point{A part of weight \(b\) is present}
+If \(g>0\), replace one \(b\) by \(L\) copies of \(a\). This raises the
+weight by one and is reversible. These are the only outputs with
+\(i'\ge L\). For the next three cases \(g=0\).
+
+\point{Enough copies of \(a\) or \(s\)}
+Put \(\tau=0\) if \(i\ge I\) and \(\tau=T\) otherwise. When \(u\ge\tau\),
+write \(i+3=i'+Lg'\), \(0\le i'<L\). Take
+\[
+ (p,q)=\mathcal P_0(\tau s+g'+1-3a),\qquad
+ (u',v';Z')=(u-\tau+p,v+q;Z).
+\]
+The argument of \(\mathcal P_0\) is at least \(P(0)\): either
+\(g'\ge T\) or \(\tau=T\). Since
+\(i'a+g'b=ia+3a-g'\), the new weight is \(n+1\).
+Here \(\lambda=i+3\ge3\). It gives \(i\), hence \(\tau,p,q\), so
+the input is recovered.
+
+\point{Many copies of \(d\)}
+We are left with \(i<I,\ u<T\). If \(v\ge V\), take \(i'=1,g'=0\),
+\(Z'=Z\) and
+\[
+ (u',v')=\mathcal P_{\ppair{i}{u}}(ia+us+vd+1-a).
+\]
+This is possible since \(vd\ge V\). Now \(\lambda=1\), and the tag
+recovers \(i,u\); the input weight \(n\) then determines \(v\).
+
+\point{The remaining case}
+Suppose also \(v<V\). By the lower bound on \(n\),
+\(\wt(Z)>F\sum_{y=2}^{F+1}(y^k-1)\).
+Either a root \(y\) in \(Z\) has weight at least \(F\), or a root occurs
+at least \(F\) times. Otherwise every root is at most \(F+1\) and each
+occurs fewer than \(F\) times, a contradiction. In the first case remove
+one such root; in the second remove \(F\) copies. Fix a choice if
+necessary. Write \(Z'\) for the remainder, \(\ell\) for the number
+removed and \(\epsilon=0,1\) for the respective cases. Set
+\[
+ \begin{aligned}
+ t&=\ppair{\ppair{i}{u}}{\ppair{v}{\epsilon}},\qquad
+ i'=2,\quad g'=0,\\
+ (u',v')&=\mathcal P_t\bigl(ia+us+vd+\ell(y^k-1)+1-2a\bigr).
+ \end{aligned}
+\]
+The removed weight is at least \(F\ge P(t)+2a\).
+Here \(\lambda=2\); the tag determines \(i,u,v,\ell\), and
+\(n-\wt(Z')-ia-us-vd=\ell(y^k-1)\) uniquely determines \(y\).
+
+\point{Extra outputs}
+For \(0\le t<z\) take \(i'=g'=0,\ Z'=\varnothing\) and
+\((u',v')=\mathcal P_t(n+1)\). These are precisely the constructed
+outputs with \(\lambda=0\). The tag recovers \(t\).
+Every case has weight \(n+1\), and the disjoint decoding rules
+prove injectivity.
+\end{proof}
+
+\clearpage
+\heads{When the three indices coincide}\label{sec:exact}
+We first make precise how a large coefficient dominates the entire
+preceding segment. For \(z\ge0\) put
+\[
+ g_z=\max\{N_*,P(z+1)\},\qquad
+ R_z=g_z+\max_{0\le i<g_z}Q(i)+z .
+\]
+Then
+\begin{equation}\label{eq:records}
+ y\ge R_z,\quad 0\le x<y\quad\Longrightarrow\quad Q(x)+z\le Q(y).
+\end{equation}
+Indeed, every step starting at \(g_z\) gains at least \(z+1\).
+For \(x<g_z\), the \(y-g_z\) steps alone suffice to exceed the
+initial maximum by \(z\).
+
+\point{A bound on the missing partitions}
+If \(e\le aj+w\), any partition of \(e\) with more than \(j\) parts
+has at most \(w\) parts larger than \(a\). Delete all copies of \(a\).
+The residual weight is at most \(aw+w\), since replacing each part by \(a\)
+reduces the total weight by at most \(w\). At fixed \(e\) the deleted
+multiplicity is recoverable. With \(t=(a+1)w\), all remaining roots
+belong to \(\{0,\ldots,t+1\}\) and occur at most \(t\) times.
+Consequently
+\begin{equation}\label{eq:loss}
+ 0\le Q(e)-q_j(e)\le \mathcal L(w):=(t+1)^{t+2}.
+\end{equation}
+This loose bound counts the entire finite multiset envelope, including
+inadmissible choices.
+
+\begin{proposition}\label{pr:exact}
+Take \(w=aD+2a+c\) and
+\(I_*=R_{\mathcal L(w)}+D+R_2+2\). For \(M\ge Q(aI_*)\),
+one has \(H_k(M)=K_k(M)=B_k(M)\).
+\end{proposition}
+\begin{proof}
+By~\eqref{eq:grid}, \(B\ge I_*\). Put \(X=a(B+1)\), \(Y=X+a\);
+thus \(Q(X)\ge M+2\). We show that row \(B\) satisfies~\eqref{eq:clip}.
+For \(e<X\) all partitions fit, and at \(e=X\) exactly one is omitted.
+For \(X<e<Y+c\), the bound \(e\le aB+w\) gives
+\[
+ q_B(e)\ge Q(e)-\mathcal L(w)\ge Q(X)
+\]
+by~\eqref{eq:records}. At \(Y\) the same estimate holds even for
+row \(B-D\), because \(Y\le a(B-D)+w\). Thus for \(e\ge Y+c\)
+Lemma~\ref{lem:lift} gives \(q_B(e)\ge q_{B-D}(Y)\ge Q(X)\).
+Monotonicity now gives \(K\le B\).
+
+For the reverse inequality on minima, let \(e=aB\) and
+\(m=Q(e)-1\). Since \(Q(0)=1\), \eqref{eq:records} with \(z=2\)
+ensures \(1\le m\le M\) and \(Q(x)<m\) for all \(x<e\).
+By~\eqref{eq:first}, \(q_{B-1}(e)=m\). Hence \(e\) is the first
+occurrence in that row but is not even an occurrence for \(Q\).
+Thus \(H\ge B\); use \(H\le K\) to conclude.
+\end{proof}
+
+The bound is a sufficient onset, not an assertion that the first
+such \(M\) equals \(Q(aI_*)\). The much smaller values occurring in
+the cubic tables illustrate the difference.
+
+\clearpage
+\heads{The growth of the partition coefficients}\label{sec:tilt}
+Write \(A=A_k\) and \(C=C_k\). We show directly that
+\begin{equation}\label{eq:coeff}
+             \lim_{n\to\infty}\frac{\log Q(n)}{n^{1/(k+1)}}=C .
+\end{equation}
+By~\eqref{eq:records}, \(Q(n)>0\) and \(Q(i)\le Q(n)\) for every
+\(i\le n\) once \(n\) is large. The latter fact lets us pass from
+exponential sums to a single coefficient.
+
+\point{Finite exponential sums}
+For \(x>0\) and integers \(m,N\ge1\) put \(w_i=(i+2)^k-1\) and
+\[
+ S_m(x)=\sum_{i=0}^{m-1}e^{-xw_i},\qquad
+ f_m(x)=-\sum_{i=0}^{m-1}\log(1-e^{-xw_i}),\qquad
+ Z_N(x)=\sum_{i=0}^{N-1}Q(i)e^{-xi}.
+\]
+Since \((i+1)^k\le w_i\le(i+2)^k\), comparison with a decreasing
+integrand gives
+\begin{equation}\label{eq:heat}
+ \int_0^{m+2}\! e^{-xy^k}\,dy-2
+ \le S_m(x)\le \int_0^\infty\!e^{-xy^k}\,dy
+ =\Gamma(1+1/k)x^{-1/k}.
+\end{equation}
+The subtracted \(2\) accounts for the first two terms of the upper
+Riemann sum. The integral follows by substituting \(xy^k\).
+
+\begin{lemma}\label{lem:mass}
+Fix \(u>0\), take \(R>0\) and write \(x_u=(u/R)^k\). Then
+\(Z_N(x_u)\le\exp(AR/u)\) for every \(N\). Conversely, for \(z<A/u\)
+and all sufficiently large \(R\), there exists \(N\) with
+\(Z_N(x_u)>\exp(zR)\).
+\end{lemma}
+\begin{proof}
+The logarithm series and~\eqref{eq:heat} give
+\[
+ f_m(x_u)=\sum_{h\ge1}\frac{S_m(hx_u)}h
+ \le\frac{\Gamma(1+1/k)R}{u}\sum_{h\ge1}h^{-1-1/k}
+ =\frac{AR}{u}.
+\]
+For the reverse bound choose a fixed \(D_0\) such that
+\(\Gamma(1+1/k)u^{-1}\sum_{h=1}^{D_0}h^{-1-1/k}=z'>z\).
+Keeping just these terms and letting \(m\to\infty\) in the lower
+integrals shows
+\(\liminf_m f_m(x_u)\ge z'R-2\sum_{h=1}^{D_0}h^{-1}\).
+For large \(R\) this exceeds \(zR\).
+
+It remains to relate the two truncations. Allow only the first \(m\)
+part sizes, with each multiplicity below \(b_0\). The total exponential
+weight of these partitions is
+\[
+ \prod_{i=0}^{m-1}\sum_{\nu=0}^{b_0-1}e^{-x_u\nu w_i}
+ \ \longrightarrow\ \exp(f_m(x_u))\quad(b_0\to\infty).
+\]
+All partitions of weight \(<N\) are included for \(m,b_0\ge N\), proving
+the upper bound. Conversely choose \(m\) with \(f_m(x_u)>zR\), then
+\(b_0\) so that the finite product exceeds \(\exp(zR)\). One \(N\)
+contains this finite family, proving the lower bound.
+\end{proof}
+
+\clearpage
+\point{From the sums to one coefficient}
+Now let \(R=n^{1/(k+1)}\), so \(nx_u=u^kR\). Put
+\(\rho=(A/k)^{1/(k+1)}\); then \(A/\rho+\rho^k=C\).
+Bounding the term of index \(n\) in \(Z_{n+1}(x_\rho)\) by the
+whole sum proves \(\log Q(n)\le CR\) for large \(n\).
+
+For the lower bound, choose \(\rho<u<v\) and
+\(\beta=A/(kv^{k+1})\in(0,1)\). Split a finite sum at \(\beta n\)
+and \(n\). For \(i>n\), compare \(e^{-x_ui}\) with \(e^{-x_\rho i}\);
+for \(i\le\beta n\), compare it with \(e^{-x_vi}\). In the middle use
+\(Q(i)\le Q(n)\). Lemma~\ref{lem:mass} yields, uniformly in \(N\),
+\begin{align}
+ Z_N(x_u)&\le e^{R\alpha_+}+e^{R\alpha_-}
+                 +(n+1)Q(n)e^{-R\beta u^k},\label{eq:window}\\
+ \alpha_+&=A/\rho+\rho^k-u^k,\qquad
+ \alpha_-=A/v+\beta(v^k-u^k).\notag
+\end{align}
+For instance, on the left the ratio of the two exponential factors
+is at most \(\exp((x_v-x_u)\beta n)\). On the right the ratio is at
+most \(\exp((x_\rho-x_u)n)\).
+
+Both rates are strictly below \(A/u\). Indeed \(x\mapsto A/x+x^k\)
+has its strict minimum at \(\rho\), giving the first inequality.
+For the second,
+\[
+ \beta(v^k-u^k)
+ \le\frac{A}{kv^{k+1}}kv^{k-1}(v-u)
+ =\frac{A(v-u)}{v^2}<\frac Au-\frac Av .
+\]
+Given \(c_0<C\), choose \(u\) sufficiently close to \(\rho\) from above
+and \(v=2u-\rho\). Then \(\beta\to1\) as \(u\downarrow\rho\), so we can
+ensure \(c_0<A/u+\beta u^k\). Choose \(z\) with
+\[
+ w_0:=\max\{\alpha_+,\alpha_-,c_0-\beta u^k\}<z<A/u .
+\]
+If \(\log Q(n)\le c_0R\) for arbitrarily large \(n\),
+\eqref{eq:window} would give \(Z_N(x_u)\le(n+3)e^{w_0R}<e^{zR}\)
+for every \(N\) along this sequence, since \(\log(n+3)=o(R)\).
+This contradicts Lemma~\ref{lem:mass}. Letting \(c_0\uparrow C\)
+proves~\eqref{eq:coeff}.
+
+\point{Inverting the grid}
+As \(M\to\infty\), \(B\to\infty\). By~\eqref{eq:records} and
+\eqref{eq:grid}, for all sufficiently large \(M\) we have
+\[
+      0<Q(a(B-1))\le M<Q(a(B+1)).
+\]
+Take logarithms, raise them to the power \(k+1\) and divide by \(B\).
+Both outside expressions tend to \(aC^{k+1}\) by~\eqref{eq:coeff},
+as \((B\pm1)/B\to1\). Thus
+\(B/(\log M)^{k+1}\to1/(aC^{k+1})\). Proposition~\ref{pr:exact}
+transfers this limit to \(H\) and \(K\), completing the proof of
+Theorem~\ref{th:main}.
+
+\clearpage
+\heads{Individual thresholds and the surviving levels}\label{sec:levels}
+Let \(\ell_k(e)\) be the largest number of parts in any partition of
+\(e\) from \(\mathcal A_k\), with value zero if no partition exists.
+Call \(m\ge1\) a \emph{surviving level} if \(F_m\ne\varnothing\).
+By~\eqref{eq:fiber} these are exactly the multiplicities that occur
+in all sufficiently late rows.
+
+\begin{proposition}\label{pr:single}
+If \(Q(e)>0\) and \(Q(x)<Q(e)\) for all \(x<e\), then
+\[
+                 J_k(Q(e))=\max\{1,\ell_k(e)\}.
+\]
+For every sufficiently large \(e\), \(Q(e)>0\), \(F_{Q(e)}=\{e\}\),
+and
+\[
+     aJ_k(Q(e))\le e\le aJ_k(Q(e))+(a-1)(b-a).
+\]
+\end{proposition}
+\begin{proof}
+At \(e\), equality \(q_j(e)=Q(e)\) holds exactly for \(j\ge\ell_k(e)\).
+At earlier positions \(q_j(x)\le Q(x)<Q(e)\). This proves both the
+sufficiency and the necessity of the stated positive cutoff.
+By~\eqref{eq:records} with \(z=1\), every sufficiently late coefficient
+is strictly larger than all preceding ones and smaller than all
+subsequent ones. To bound the length, write \(e=au+bv\) with
+\(v<a\), possible for \(e\ge c\). Then
+\[
+ a\ell_k(e)\le e=a(u+v)+v(b-a)
+       \le a\ell_k(e)+(a-1)(b-a).
+\]
+For large \(e\) the longest length is positive, giving the result.
+\end{proof}
+
+\point{Counting levels}
+Let \(S_k(M)=\#\{1\le m\le M:F_m\ne\varnothing\}\), counting a
+multiplicity only once even if several excesses give it. For every \(M\),
+\begin{equation}\label{eq:census}
+        aB-(R_1+1)\le S_k(M)\le aB+a+c .
+\end{equation}
+The upper bound is \(E\) from Proposition~\ref{pr:uniform}.
+For the lower bound, the integers \(R_1+1\le e<aB\) give distinct
+positive coefficients by~\eqref{eq:records}. Each is strictly less than
+\(Q(aB)\le M+1\); an empty interval causes no difficulty.
+
+Consequently
+\[
+ S_k(M)\sim(\log M/C_k)^{k+1},\qquad
+ J_k(m)\sim\frac{(\log m)^{k+1}}{aC_k^{\,k+1}}
+      \quad\text{as \(m\to\infty\) through surviving levels}.
+\]
+The first assertion follows from Theorem~\ref{th:main}. For the second,
+any \(e\) with \(Q(e)=m\) tends to infinity along these levels.
+Apply~\eqref{eq:coeff} and Proposition~\ref{pr:single}.
+There is no corresponding claim here for individual missing levels.
+
+In particular, survival has density zero. If \(m_i\) lists the
+surviving levels in increasing order, substitution of \(M=m_i\)
+gives \(\log m_i\sim C_k i^{1/(k+1)}\). For squares this proves
+infinitude on both sides of \cite[Conjecture 4.1]{blr} and gives a
+logarithmic asymptotic for \cite[Question 4.2]{blr}. It is a statement
+about \(\log m_i\), not a relative-error formula for \(m_i\).
+
+\clearpage
+\heads{The exact cubic boundaries}\label{sec:cubes}
+Now \(k=3\), \(a=7\) and \(r_j(n)=R_{3,j}(n)\).
+Write \(\mathcal F_j(m)=\{e\ge0:q_j(e)=m\}\) in this section only.
+The distinction between a missing row and an absent tail is visible
+even in the first three examples below.
+
+\begin{theorem}\label{th:cubes}
+For each \(j\ge4\), there exists a positive integer with exactly \(m\)
+representations by \(j\) positive cubes precisely in the following cases:
+\begin{center}\normalfont
+\begin{tabular}{@{}cl@{}}
+\toprule
+\(m\)&Necessary and sufficient condition\\
+\midrule
+41 & \(j\ne47\)\\
+90 & \(j\le96\) and \(j\notin\{55,66\}\)\\
+94 & \(j\le97\) and \(j\notin\{35,61\}\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+For all \(j\ge92\) and all \(n\ge0\),
+\begin{align*}
+ r_j(n)=90 &\iff j\le96\ \text{and}\ n=j+679,\\
+ r_j(n)=94 &\iff (j\le97\ \text{and}\ n=j+686)
+                    \ \text{or}\ (j\le93\ \text{and}\ n=j+677).
+\end{align*}
+For \(m=41\) the following two starting rows are both optimal:
+\[
+ \begin{array}{rl}
+ T_3(j,41)=j+505 & (j\ge64),\\
+ \mathcal F_j(41)=\{505,516,529,546,555\} & (j\ge78).
+ \end{array}
+\]
+\end{theorem}
+
+In particular \(775\) is the unique integer with \(90\) representations
+at row \(96\), and \(783\) is the unique one with \(94\) representations
+at row \(97\). The optimal permanent exclusion thresholds are \(97\)
+and \(98\), respectively. This proves \cite[Conjectures 1.8 and 1.9]{blr},
+lowering the latter cutoff from \(98\) to \(97\). No classification
+of the first three rows is asserted.
+
+\point{From short blocks to infinite tails}
+If \(h\) is a covering order for cubes, then for \(j\ge b_0+h\) and
+\(e\ge E_0\),
+\begin{equation}\label{eq:block}
+ q_j(e)\ \ge\ \min_{0\le i\le h} q_{b_0}(E_0+i).
+\end{equation}
+Indeed, express \(e-E_0\) as a sum of \(\ell\le h\) positive cubes.
+Their excesses sum to \(e-E_0-\ell\) after zero parts are discarded.
+Adjoin this fixed multiset of parts to every partition counted by
+\(q_{b_0}(E_0+\ell)\). Cancellation gives the injection.
+
+The main cubic certificates use \(h=19\); Appendix~\ref{app:cubes}
+gives the elementary proof of this cover. Each finite computation below
+uses the coefficient recurrence in Section~\ref{sec:cert}. In particular,
+no conclusion of nonexistence is drawn from a bounded search without
+a tail bound.
+
+\clearpage
+\point{The finite ranges}
+Here are the exact block minima for~\eqref{eq:block}. The last column
+specifies the use of the bound; the coefficient lists are supplied with
+the certificates.
+\begin{center}
+\small\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}rrrrl@{}}
+\toprule
+\(b_0\)&\(b_0+19\)&\(E_0\)&Minimum&Use\\
+\midrule
+16&35&1450&95&All three multiplicities\\
+28&47&652&42&Exclusion and full level at 41\\
+36&55&767&91&Missing 90 at row 55\\
+42&61&748&97&Missing 94 at row 61\\
+47&66&722&92&Missing 90 at row 66\\
+73&92&696&97&All late occurrences of 90 and 94\\
+73&92&1100&523&Last appearances of missing levels\\
+130&149&1053&508&Simultaneous stabilization through 500\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{proof}[Proof of Theorem~\ref{th:cubes}]
+For \(35\le j\le91\) it suffices by the first block to examine
+\(0\le e<1450\). The sets of rows lacking \(41,90,94\) in this
+rectangle are, respectively, \(\{47\}\), \(\{55,66\}\) and \(\{35,61\}\).
+The complete excess lists are in the accompanying table.
+For \(4\le j\le34\) all three values occur; the finite witnesses
+are described in Section~\ref{sec:cert}.
+
+For \(j\ge92\) the sixth block excludes both \(90\) and \(94\)
+at \(e\ge696\). Below \(651=7\cdot93\), it suffices to check row
+\(92\), by~\eqref{eq:first}; neither value occurs there. On
+\(651\le e<696\), it suffices to check rows \(92\) through \(99\)
+since \(696<7\cdot100\). The complete list of hits is
+\begin{center}
+\small
+\begin{tabular}{@{}ccc@{}}
+\toprule
+Rows&Excesses for 90&Excesses for 94\\
+\midrule
+\(92,93\)&\(679\)&\(677,686\)\\
+\(94,95,96\)&\(679\)&\(686\)\\
+\(97\)&none&\(686\)\\
+\(98,99\)&none&none\\
+\bottomrule
+\end{tabular}
+\end{center}
+The two final losses of multiplicity occur at
+\(679=7\cdot97\) and \(686=7\cdot98\): in each case one additional
+partition, consisting solely of sevens, enters the next row.
+
+For \(e<652\) every partition fits in row \(93\).
+For \(e<505\) the computation gives \(q_{93}(e)<41\) or
+\(q_{64}(e)>41\); at \(505\) both counts are \(41\).
+For \(505\le e<652\), rows \(78\) and \(93\) agree at \(41\)
+exactly at the five stated positions. Elsewhere both are strictly on
+the same side of \(41\). Monotonicity and the second block give the
+minimum and full set claimed, including existence in every late row.
+Finally, \(q_{63}(505)=q_{77}(546)=40\), proving both cutoffs sharp.
+\end{proof}
+
+\clearpage
+\heads{The cubic cutoff at multiplicity 500}\label{sec:500}
+For all \(J\ge0\) we have
+\begin{equation}\label{eq:149}
+ \left[\ \forall j\ge J,\ \forall e\ge0,\quad
+ \min(q_j(e),501)=\min(q_{j+1}(e),501)\ \right]\iff J\ge149 .
+\end{equation}
+Indeed, for \(e<1050=7\cdot150\) every partition fits in
+row \(149\). At \(e\ge1053\) the last block in Section~\ref{sec:cubes}
+gives \(q_j(e)\ge508\) for \(j\ge149\). The three intermediate
+positions and the obstruction at row \(148\) are as follows:
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}rrrrl@{}}
+\toprule
+\(e\)&\(q_{148}(e)\)&\(q_{149}(e)\)&\(q_{150}(e)=Q(e)\)&Interpretation\\
+\midrule
+1043 &486&487&487&Failure at row 148\\
+1050 &501&501&502&Change hidden by clipping\\
+1051 &517&517&517&No change\\
+1052 &498&498&498&No change\\
+\bottomrule
+\end{tabular}
+\end{center}
+The equality with \(Q\) holds at these positions since \(1052<7\cdot151\).
+Thus row \(149\) works and every earlier candidate fails. In particular
+\(K_3(500)=149\), since for fixed \(e\) the counts eventually equal \(Q(e)\).
+This does not assert stabilization of all untruncated counts at once.
+
+\point{Checking the minimum separately}
+In \(0\le e<1053\), exactly \(332\) distinct positive values of \(Q(e)\)
+are at most \(500\); the remaining \(168\) levels through \(500\) are
+absent. No larger \(e\) contributes, by the same block. The finite check
+finds no value \(486\) among these coefficients, whereas
+\(q_{148}(1043)=486\). Thus \(J_3(486)\ge149\). Since \(H\le K\),
+we get \(H_3(500)=149\). Also \(Q(1043)=487\) and \(Q(1050)=502\),
+so \(B_3(500)=149\). In this instance all three indices coincide.
+
+For a nonempty \(F_m\) with first element \(s\), a row is correct for
+its minimum precisely when \(q_j(s)=m\) and \(q_j(e)\ne m\) for every
+\(e<s\). Test this for \(1\le j<149\). For every empty \(F_m\)
+through \(500\) the computations find at least one occurrence with
+\(92\le j\le148\); the block at \(E_0=1100\) bounds the search for the
+last one. In either case one plus the last failing row gives \(J_3(m)\),
+with value \(1\) if none fails. The only maximizers are \(486,487\).
+
+\point{Why eventual equality needs a range restriction}
+Among \(1\le M\le500\) the finite table gives \(B<K\) only for
+\(M=1,3\), with pairs \((17,19),(26,28)\) respectively.
+It gives \(H<K\) in \(158\) cases, the last at \(M=399\), where
+\(H=140\) and \(K=141\). These statements concern this finite range
+only. The table and the inference for \(H_3(500)\) use independent
+integer counts; the exact assertion~\eqref{eq:149} is also proved in Lean.
+
+\clearpage
+\heads{Reproducible finite certificates}\label{sec:cert}
+Let \(p_t(e)\) count partitions using exactly \(t\) nonunit roots.
+The formal generating series for the cubic counts is
+\[
+ G(z,x)=\prod_{u\ge2}(1-zx^{u^3-1})^{-1}.
+\]
+Each coefficient uses finitely many factors. Take the logarithmic
+derivative in \(z\), multiply by \(zG\), and compare coefficients:
+\begin{equation}\label{eq:rec}
+ t\,p_t(e)=\sum_{u\ge2}\sum_{d=1}^t
+                  p_{t-d}\bigl(e-d(u^3-1)\bigr),\qquad t\ge1.
+\end{equation}
+Here \(p_0(0)=1\); all other terms in row zero and all negative indices
+give zero. The answer for row \(j\) is \(\sum_{t=0}^j p_t(e)\).
+Every division by \(t\) is checked for zero remainder.
+Independently, taking the logarithmic derivative of \(G(1,x)\) in
+\(x\) gives
+\[
+ eQ(e)=\sum_{d=1}^e \sigma_{\mathcal A_3}(d)Q(e-d),\qquad
+ \sigma_{\mathcal A_3}(d)=\sum_{\substack{w\in\mathcal A_3\\w\mid d}}w .
+\]
+The two calculations agree on \(0\le e\le1469\). This includes every
+block used above. The data also contain the \(90\) distinct multiplicity
+vectors for \(r_{96}(775)\); grouping by the numbers of roots \(8,7\),
+the respective groups \((0,0),(0,1),(1,0)\) have sizes \(73,14,3\).
+
+\point{Short rows}
+At \(j=4\) enumerate \(1\le u\le v\le w\le x\) with sum of cubes at most
+\(19\,300\,000\), incrementing the count for that sum once. For
+\(j=5,6,7\text{--}9,10\text{--}34\), use~\eqref{eq:rec} through
+excess \(302\,000,40\,000,16\,000,4200\), respectively. Read each
+row in increasing order until all three targets are attained.
+Selected least integers are
+\begin{center}
+\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+\(j\)&\(T_3(j,41)\)&\(T_3(j,90)\)&\(T_3(j,94)\)\\
+\midrule
+4&\(1\,781\,136\)&\(19\,295\,640\)&\(16\,058\,952\)\\
+5&\(60\,488\)&\(301\,176\)&\(294\,120\)\\
+6&\(17\,082\)&\(39\,536\)&\(37\,800\)\\
+34&586&794&815\\
+\bottomrule
+\end{tabular}
+\end{center}
+The program uses checked integer additions in the recurrence.
+The four-root enumeration has fewer than \(269^4\) possible ordered
+tuples, within the unsigned 64-bit range.
+
+\point{Verifying the supplementary cutoff table}
+Starting at \(j=B\), test clipping on \(0\le e\le1469\). For
+\(5\le M\le94\) the candidate rows are at least \(35\); for larger \(M\)
+they are at least \(92\). The blocks at \(1450\) and \(1100\) cover
+the remaining tails. For \(M=1,2,3,4\) use~\eqref{eq:block} with
+\(h=9\) and \((j,E_0)=(19,339),(25,311),(28,332),(34,332)\),
+respectively. This cover follows from Siksek~\cite{siksek} above
+\(454\) and the finite calculation in Appendix~\ref{app:cubes}. A failing position at
+\(j-1\) is supplied for every candidate \(K\).
+
+\clearpage
+\appendix
+\heads{A nineteen-cube cover}\label{app:cubes}
+The Lean proofs of the cubic boundaries use the following elementary
+nineteen-cube cover in place of the stronger nine-cube theorem.
+It uses Lagrange's four-square theorem and the identity
+\[
+ (x+y)^3+(x-y)^3=2x^3+6xy^2 .
+\]
+For the history of this reduction to squares see
+Siksek~\cite[\S1]{siksek}.
+
+\begin{proposition}\label{pr:cover}
+Every nonnegative integer is a sum of at most nineteen positive cubes.
+\end{proposition}
+\begin{proof}
+The minimum number \(d(v)\) of positive cubes needed to represent
+\(v\) satisfies
+\[
+ d(0)=0,\qquad d(v)=1+\min_{1\le w^3\le v}d(v-w^3)\quad(v>0),
+\]
+by removing the final cube. On \(0\le v\le2048\) the maximum is
+\(9\), attained only at \(23\) and \(239\). The formal certificate
+instead checks \(2049\) explicit nine-root witnesses with zeros allowed.
+
+Suppose \(n\ge256\) is odd. Choose a power of two \(x\) for which
+\[
+                256x^3\le n<2048x^3 .
+\]
+The successive scales meet because \(256(2x)^3=2048x^3\).
+There is an odd integer \(z\) with \(0<z<6x\) and
+\(z^3\equiv n\pmod{6x}\). For \(x=1\) use the odd residue of \(n\)
+modulo \(6\), which is its own cube modulo \(6\). To double \(x\),
+note that
+\[
+ (z+6x)^3-z^3=6x(3z^2+18xz+36x^2)\equiv6x\pmod{12x}.
+\]
+Exactly one of \(z,z+6x\) gives the required lift.
+
+Since \(z^3<216x^3<n\), divide \((n-z^3)/(6x)\) by \(x^2\) to write
+\[
+ n=z^3+6x(ux^2+v),\qquad 0\le v<x^2 .
+\]
+We have \(6u<2048\), and if \(6u<8\), then
+\(n<(216+8+6)x^3<256x^3\), a contradiction. Hence the finite check
+applies to \(6u-8\).
+
+Write \(v=y_1^2+\cdots+y_4^2\) with \(0\le y_i<x\).
+The eight cubes with roots \(x\pm y_i\) total \(8x^3+6xv\).
+Represent \(6u-8\) by at most nine cubes and multiply their roots
+by \(x\). Adding these cubes and \(z^3\) gives \(n\) with at most
+eighteen cubes. For even \(n\ge258\), apply the odd case to \(n-1\)
+and add \(1^3\). The remaining cases are in the finite range.
+\end{proof}
+
+Allowing nonnegative roots here is equivalent to allowing at most
+the specified number of positive roots: insert or delete zeros.
+In~\eqref{eq:shift} and all exact representation counts, the roots
+are strictly positive.
+
+\clearpage
+\heads{An explicit covering order for general powers}\label{app:order}
+This appendix records the computable order used for
+\eqref{eq:uniform} and Proposition~\ref{pr:exact}. Any better covering
+order may be substituted. No efficiency or optimality is intended.
+
+Put \(c_4=131216\). For integers \(z\ge1\) start with
+\[
+ W(2,z)=c_4(3z)^3+(6z+1)^4+108(6z+1)^3 .
+\]
+For \(k\ge3\), set
+\[
+ r=4\cdot8^{k-3},\qquad d=(k+1)z\,2^k,\qquad v=2rkd+1
+\]
+and define
+\begin{equation}\label{eq:waring}
+ W(k,z)=2^{8r}\left(2^{8r}+2^{8r-4}c_4v^3 W(k-1,d)^4\right).
+\end{equation}
+Let \(s=8^{k-1}\), \(\Delta=2sW(k,1)\). A sufficient order is
+\[
+                       h(k)=4\Delta s.
+\]
+These formulas are the definitions \texttt{hwMomentCost} and
+\texttt{hwOrder} in the accompanying adaptation of the ATLAS
+Hilbert--Waring proof~\cite{atlas}.
+
+\point{How the constant enters}
+We describe the reduction so that the role of the formal dependency
+is explicit. The finite moment estimate proved in that file gives,
+for each integer \(Y\ge0\) and each \(n\), the bound
+\begin{equation}\label{eq:moment}
+ \#\bigl\{(x_1,\ldots,x_s)\in\{0,\ldots,Y\}^s:
+          \textstyle\sum_i x_i^k=n\bigr\}
+ \le W(k,1)(Y+1)^{s-k}.
+\end{equation}
+Here the tuples are ordered, in contrast to the taxicab counts.
+To prove~\eqref{eq:moment}, the formalization first establishes a
+polynomial mean-value estimate by induction on the degree,
+then bounds the indicated count by splitting the tuple in half.
+The base and induction constants are retained in~\eqref{eq:waring}.
+We use the checked estimate rather than reproducing the full
+mean-value argument here.
+
+Let \(\mathcal S\) be the set of sums of \(s\) nonnegative \(k\)th
+powers. Given \(N\ge1\), choose \(Y\ge0\) with
+\(sY^k\le N<s(Y+1)^k\).
+By~\eqref{eq:moment}, the \((Y+1)^s\) tuples give at least
+\((Y+1)^k/W(k,1)\) distinct values in \([0,N]\).
+As \(1\in\mathcal S\), the number in \([1,N]\) is at least half the
+number in \([0,N]\). Thus \(\mathcal S\) has Schnirelmann density at
+least \(1/\Delta\).
+
+The sumset inequality gives density at least
+\(1-(1-1/\Delta)^{2\Delta}>1/2\) for the \(2\Delta\)-fold sumset.
+Two copies cover every \(N\): inside \([0,N]\) the sumset and its
+reflection about \(N/2\) intersect, since zero belongs to the sumset.
+Flattening the \(4\Delta\) terms gives \(h(k)\) powers; delete any
+zeros. Both the density argument and the finite moment estimate are
+proved in the supplied Lean modules, not assumed as axioms.
+
+\clearpage
+\heads{Formal verification and reproducibility}\label{app:checks}
+\linespread{1.035}\small\setlength{\parskip}{1.5pt}
+The supplement contains one source tree for Lean~4.29.0 with a pinned
+Mathlib revision. The general count and the cubic count are both
+defined on multisets of positive roots. The two theories use separate
+namespaces. In the table, the general declarations are in
+\texttt{PowerTaxicab}, with the analytic ones in its
+\texttt{Analysis} namespace.
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.09}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.39\linewidth}>{\raggedright\arraybackslash}p{.56\linewidth}@{}}
+\toprule
+Mathematical content & Selected declarations\\
+\midrule
+Excess partitions and counting &
+\texttt{excessEquiv}, \texttt{R\_eq\_q}, \texttt{R\_zero}\\
+Uniform bound and exact solution sets &
+\texttt{fixed\_cover}, \texttt{effective}, \texttt{conjecture\_1\_7}\\
+Growing differences and exact indices &
+\texttt{gap\_bound}, \texttt{growing\_gap}, \texttt{sharp\_eventually},
+\texttt{effective\_sharp}\\
+Coefficient and index limits &
+\texttt{coeff\_limit}, \texttt{C\_formula}, \texttt{B\_limit}, \texttt{main\_limits}\\
+Individual minima and level counts &
+\texttt{H\_spec}, \texttt{record\_J}, \texttt{eventual\_single},
+\texttt{large\_levels}, \texttt{census\_bounds}\\
+Cubic boundaries and clipped row &
+\texttt{Taxicab.Review.classify}, \texttt{cutoffFirst41},
+\texttt{cutoffAll41}, \texttt{cutoff98}, \texttt{cutoff149}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The formal gap theorem supplies the difference hypothesis of the
+intermediate threshold lemma. The covering property is proved for
+the explicit order, and the analytic proof uses the positive series
+for \(\zeta(1+1/k)\). The main limits require only \(k\ge2\).
+The formal onset uses the cardinality of the finite envelope in
+\eqref{eq:loss}. The asymptotic consequences for individual surviving
+levels and their enumeration in Section~\ref{sec:levels} are deductions
+on paper from the checked bounds and limits.
+
+The cubic classification is formalized for \(j\ge35\), including the
+isolated exclusions, the sharp cutoffs and~\eqref{eq:149}.
+The short rows \(4\le j\le34\) and the detailed tables through level
+\(500\) have separate integer checks. The nine-cube auxiliary check
+for the small cutoff table is not a Lean proof of Siksek's theorem.
+
+The supplement preserves per-module compilation and kernel replay
+records, an inspection of theorem types and axiom reports, and scripts
+for reproduction. The recorded project checks use the Lean kernel
+against imported dependencies, not a second proof assistant or a
+replay of all of Mathlib. The inspected declarations use only
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound},
+or a subset thereof.
+
+\point{Data and code}
+The source, exact tables, numerical certificates and instructions for
+reproducing them accompany the manuscript. The integer audit can be
+run without the earlier manuscript archive. Adapted ATLAS files retain
+their copyright, license, modification notices and upstream revision.
+
+\point{Use of generative AI}
+OpenAI language models were used to develop the arguments, prepare
+and test the formalization and counting programs, and draft and revise
+the manuscript.
+
+\begin{thebibliography}{9}
+\small\setlength{\itemsep}{2pt}
+\bibitem{be}
+P.~T. Bateman and P. Erd\H{o}s,
+\href{https://www.renyi.hu/~p_erdos/1956-05.pdf}{Monotonicity of partition functions},
+\emph{Mathematika} \textbf{3} (1956), 1--14.
+
+\bibitem{blr}
+B. Benfield, O. Lippard and A. Roy,
+\href{https://doi.org/10.1007/s11139-024-00968-6}{End behavior of Ramanujan's Taxicab numbers},
+\emph{Ramanujan J.} \textbf{66} (2025), article 17.
+
+\bibitem{atlas}
+Meta Platforms, Inc. and affiliates,
+\href{https://github.com/facebookresearch/atlas-lean/tree/5faf17acdf1a0302c05c508b386ff2b86804bebd/MathlibExt}{ATLAS Lean, MathlibExt}.
+Schnirelmann and HilbertWaring modules, revision
+\texttt{5faf17acdf1a0302c05c508b386ff2b86804bebd}.
+
+\bibitem{nathanson}
+M.~B. Nathanson,
+\href{https://doi.org/10.1007/978-1-4757-3845-2}{\emph{Additive Number Theory: The Classical Bases}},
+Graduate Texts in Mathematics 164, Springer, 1996.
+
+\bibitem{siksek}
+S. Siksek,
+\href{https://doi.org/10.2140/ant.2016.10.2093}{Every integer greater than 454 is the sum of at most seven positive cubes},
+\emph{Algebra Number Theory} \textbf{10} (2016), 2093--2119.
+\end{thebibliography}
+\end{document}
+
